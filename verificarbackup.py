@@ -1,5 +1,12 @@
 import subprocess as sp
 from pathlib import Path
+from rich import print
+
+
+from rich import print
+from rich.console import Group
+from rich.panel import Panel
+from rich.text import Text
 
 
 class LineaNoEncontradaError(Exception):
@@ -40,7 +47,7 @@ def chequear_backup_rapido(nombre_arch):
     with open(nombre_arch,"r",encoding = "latin-1") as rsql:         
         for linea in rsql.readlines():
             if "Dump completed" in linea:
-                print(f"LINEA ENCONTRADA: {linea}")
+                print(f"[italic red]LINEA ENCONTRADA:[/italic red] {linea}")
                 linea_dump_creado = True
                 break
 
@@ -63,6 +70,10 @@ def implementar_backup(nombre_cnt,user,passw,nombre_respaldo):
 
 
 def tablas_y_cantidad_de_filas(nombre_cnt,nombredb, user,passw):
+    #bloques = [Text("Hello", justify="left")]
+    #bloques.append(Text("Segunda línea", style="cyan"))
+
+    # panel = Panel(Group(*bloques))
     filas_por_tabla = {}
     
     res = sp.run(["docker","exec",f"{nombre_cnt}","mariadb",f"-u{user}",f"-p{passw}",f"{nombredb}","-e","SHOW TABLES;"],
@@ -76,20 +87,37 @@ def tablas_y_cantidad_de_filas(nombre_cnt,nombredb, user,passw):
         cantidad_por_tabla = res.stdout.replace("\n","").replace("COUNT(*)",f"{tabla} ").split(" ")
         filas_por_tabla[cantidad_por_tabla[0]] = int(cantidad_por_tabla[1])
 
-    print(filas_por_tabla)
+    
+
+    contenido = []
+    for tabla, cantidad in filas_por_tabla.items():
+        linea = Text(justify="left")
+        linea.append("Cantidad ", style="dim")
+        linea.append(f"{tabla}", style="bold cyan")
+        linea.append(": ", style="white")
+        linea.append(f"{cantidad}", style="bold green")
+        contenido.append(linea)
+    panel = Panel(Group(*contenido), title="CANTIDAD DE FILAS POR TABLA")
+    print(panel)
     return(filas_por_tabla)
 
 
 
+def comparar_dicts(dict_prod,dict_backup):
 
+    if dict_prod == dict_backup:
+        return True
+    else:
+        return False
 
 
         
 def checkeo_backup():
-    dict1 = tablas_y_cantidad_de_filas("mariadb-dev-prod","sakila","root","123")
-    dict2 = tablas_y_cantidad_de_filas("mariadb-backup","sakilaBackup","root","123")
 
-    if(dict1 == dict2):
+    dict_prod = tablas_y_cantidad_de_filas("mariadb-dev-prod","sakila","root","123")
+    dict_backup = tablas_y_cantidad_de_filas("mariadb-backup","sakilaBackup","root","123")   
+
+    if(comparar_dicts(dict_prod,dict_backup)):
         print("BACKUP EXITOSO")
         return(True)
     else:
