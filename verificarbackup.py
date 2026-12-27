@@ -56,7 +56,7 @@ def implementar_backup(nombre_cnt,user,passw,nombre_respaldo):
     sp.run(["docker","exec","-i",f"{nombre_cnt}","mariadb",f"-u{user}",f"-p{passw}","-e","CREATE DATABASE IF NOT EXISTS sakilaBackup;"],
                 timeout=10, check=True, cwd=base_dir)
     with open(nombre_respaldo,"br") as rsql:
-        res = sp.run(["docker","exec","-i",f"{nombre_cnt}","mariadb",f"-u{user}",f"-p{passw}","sakilaBackup"], input=rsql.read(), check=True, cwd=base_dir)
+        res = sp.run(["docker","exec","-i",f"{nombre_cnt}","mariadb",f"-u{user}",f"-p{passw}","sakilaBackup"], input=rsql.read(), check=True, cwd=base_dir, capture_output=True)
         print(f"BACKUP IMPORTADO A CONTENEDOR: {nombre_cnt}")
 
 
