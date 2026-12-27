@@ -77,6 +77,7 @@ def test_get_differences(prod_counts, backup_counts, expected):
 
 #################################### INTEGRATION TESTS (NEED DOCKER) ################################
 
+@pytest.mark.integration
 def test_restore_fails_with_invalid_sql(container, broken_file):
     with pytest.raises(subprocess.CalledProcessError) as err:
         restore_backup(*container, broken_file)
