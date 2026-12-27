@@ -4,10 +4,10 @@ services:
     container_name: mariadb-dev-prod
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: 123
+      MARIADB_ROOT_PASSWORD: ${PASSWORD}
       MARIADB_DATABASE: backup_test
       MARIADB_USER: basti
-      MARIADB_PASSWORD: 123
+      MARIADB_PASSWORD: ${PASSWORD}
     
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
