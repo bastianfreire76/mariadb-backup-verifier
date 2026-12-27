@@ -1,6 +1,5 @@
 # MariaDB Backup Verifier
 
-# MariaDB Backup Verifier
 
 ![tests](https://github.com/bastianfreire76/mariadb-backup-verifier/actions/workflows/tests.yml/badge.svg)
 
