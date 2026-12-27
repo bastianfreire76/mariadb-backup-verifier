@@ -46,8 +46,10 @@ def chequear_backup_rapido(nombre_arch):
 
         if (linea_dump_creado):
                 print("BACK UP OK")
+                return(True)
         else:
-            raise LineaNoEncontradaError("Linea no encontrada")
+            raise LineaNoEncontradaError("Linea no encontrada, debería aparecer: \"Dump completed\"")
+            
 
 def implementar_backup(nombre_cnt,user,passw,nombre_respaldo):
 
@@ -87,11 +89,12 @@ def checkeo_backup():
     dict1 = tablas_y_cantidad_de_filas("mariadb-dev-prod","sakila","root","123")
     dict2 = tablas_y_cantidad_de_filas("mariadb-backup","sakilaBackup","root","123")
 
-
     if(dict1 == dict2):
         print("BACKUP EXITOSO")
+        return(True)
     else:
-        print("REVISAR")
+        print("REVISAR BACKUP")
+        return(False)
 
     
 
@@ -105,13 +108,10 @@ def detener_contenedor_respaldo():
 def detener_contenedor_produccion():
     sp.run(["docker","compose","stop"],check=True)
     
-def eliminar_contenedor_produccion():
-    sp.run(["docker","compose","down","-v"])
-
 def levantar_contenedor_respaldo():
     sp.run(["docker","compose","up","-d","--wait"],cwd=backup_dir, check=True)
 
-def eliminar_contenerdor_respaldo():
+def eliminar_contenedor_respaldo():
     sp.run(["docker","compose","down","-v"],cwd=backup_dir)
 
 
@@ -124,18 +124,19 @@ def flujo_principal():
         print("### PASO 2 ###")
        # nombre_bu = crear_backup("respaldo.sql","mariadb-dev-prod","root","123")
         print("### PASO 3 ###")
-        # chequear_backup_rapido(nombre_bu)
+        chequear_backup_rapido("respaldo.sql")
         print("### PASO 4 ###")
         implementar_backup("mariadb-backup","root","123","respaldo.sql")
         print("### PASO 5 ###")
         checkeo_backup()
 
-    # except:
-    #     print("FALLÓ")
+    except LineaNoEncontradaError as lne:
+        print(lne)
+         
 
     finally:
         detener_contenedor_produccion()
-        eliminar_contenerdor_respaldo()
+        eliminar_contenedor_respaldo()
 
 
 if __name__ == "__main__":
