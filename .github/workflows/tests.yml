@@ -13,7 +13,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt  
-      - env:
-          PASSWORD: 123test           
-      - run: python -m pytest -m "not integration"
-      - run: python -m pytest -m "integration"                
+      - name: Unit tests      
+        run: python -m pytest -m "not integration"
+      - name: integration tests
+        run: python -m pytest -m "integration"   
+        env:
+          PASSWORD: 123test              
