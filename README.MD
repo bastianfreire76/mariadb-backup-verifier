@@ -1,11 +1,15 @@
 # MariaDB Backup Verifier
 
+# MariaDB Backup Verifier
+
+![tests](https://github.com/bastianfreire76/mariadb-backup-verifier/actions/workflows/tests.yml/badge.svg)
+
 A backup is only useful if you can restore it. This script restores a MariaDB
 backup in a disposable Docker container and compares every table with production.
 
 In testing, it caught 1 missing rows in a backup that imported without errors.
 
-![The script finds missing rows](faltaDeColumnas.png)
+![The script finds missing rows](missingRows.png)
 
 ## How it works
 
@@ -20,7 +24,7 @@ In testing, it caught 1 missing rows in a backup that imported without errors.
 You need Python 3 and Docker.
 
 ```
-git clone https://github.com/YOUR-USER/mariadb-backup-verifier.git
+git clone https://github.com/bastianfreire76/mariadb-backup-verifier.git
 cd mariadb-backup-verifier
 pip install -r requirements.txt
 ```
